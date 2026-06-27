@@ -6,15 +6,68 @@ Handles all LLM calls through the local Ollama server.
 import requests
 import json
 import re
+import os
+import hashlib
+import threading
 import config
+
+_cache_lock = threading.Lock()
+_cache_stats = {"hits": 0, "misses": 0}
+
+
+def get_cache_stats() -> dict:
+    """Return cumulative {'hits': n, 'misses': n} for this process."""
+    with _cache_lock:
+        return dict(_cache_stats)
+
+
+def _cache_key(model, prompt, system, temperature, max_tokens) -> str:
+    payload = json.dumps({
+        "model": model, "prompt": prompt, "system": system,
+        "temperature": temperature, "max_tokens": max_tokens,
+    }, sort_keys=True)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _cache_path(key: str) -> str:
+    cache_dir = getattr(config, "CACHE_DIR", "cache")
+    shard_dir = os.path.join(cache_dir, key[:2])
+    os.makedirs(shard_dir, exist_ok=True)
+    return os.path.join(shard_dir, f"{key}.json")
 
 
 def generate(prompt: str, model: str = None, temperature: float = None,
-             max_tokens: int = None, system: str = None) -> str:
-    """Call Ollama generate API and return the response text."""
+             max_tokens: int = None, system: str = None,
+             use_cache: bool = None) -> str:
+    """
+    Call Ollama generate API and return the response text.
+
+    Deterministic calls (temperature == 0) are cached to disk by default so
+    that re-running the pipeline (e.g. after a crash, or with --skip-matrix)
+    replays finished calls instantly instead of re-querying Ollama. Pass
+    use_cache=False to force a fresh call, or True/False to override the
+    temperature-based default.
+    """
     model = model or config.TARGET_MODEL
     temperature = temperature if temperature is not None else config.TEMPERATURE
     max_tokens = max_tokens or config.MAX_TOKENS_ANSWER
+
+    if use_cache is None:
+        use_cache = bool(getattr(config, "USE_CACHE", True)) and temperature == 0
+
+    cache_file = None
+    if use_cache:
+        key = _cache_key(model, prompt, system, temperature, max_tokens)
+        cache_file = _cache_path(key)
+        if os.path.exists(cache_file):
+            try:
+                with open(cache_file, encoding="utf-8") as f:
+                    cached = json.load(f)["response"]
+                with _cache_lock:
+                    _cache_stats["hits"] += 1
+                return cached
+            except Exception:
+                pass  # corrupt cache entry — fall through and recompute
 
     payload = {
         "model": model,
@@ -29,6 +82,10 @@ def generate(prompt: str, model: str = None, temperature: float = None,
     if system:
         payload["system"] = system
 
+    if use_cache:
+        with _cache_lock:
+            _cache_stats["misses"] += 1
+
     try:
         resp = requests.post(
             f"{config.OLLAMA_BASE_URL}/api/generate",
@@ -36,7 +93,7 @@ def generate(prompt: str, model: str = None, temperature: float = None,
             timeout=300
         )
         resp.raise_for_status()
-        return resp.json().get("response", "").strip()
+        text = resp.json().get("response", "").strip()
     except requests.exceptions.ConnectionError:
         print("\n[ERROR] Cannot connect to Ollama. Make sure it's running:")
         print("  ollama serve")
@@ -44,6 +101,15 @@ def generate(prompt: str, model: str = None, temperature: float = None,
     except Exception as e:
         print(f"\n[ERROR] Ollama call failed: {e}")
         return ""
+
+    if use_cache and cache_file and text:
+        try:
+            with open(cache_file, "w", encoding="utf-8") as f:
+                json.dump({"response": text}, f)
+        except OSError:
+            pass  # best-effort cache write; never fail the call over this
+
+    return text
 
 
 def extract_number(text: str) -> str:

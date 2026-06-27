@@ -35,7 +35,7 @@ def compute_all_signals(matrix: np.ndarray) -> QuestionSignals:
         QuestionSignals with all computed values
     """
     num_prompts, num_questions = matrix.shape
-    print(f"\nComputing signals from {num_prompts}×{num_questions} matrix...")
+    print(f"\nComputing signals from {num_prompts}x{num_questions} matrix...")
 
     # ── 1. Multi-Prompt Confidence (read columns) ──
     # For each question: what fraction of prompts got it right?
@@ -106,23 +106,23 @@ def _print_summary(signals: QuestionSignals):
     print(f"{'='*60}")
 
     print(f"\nPass Rates (multi-prompt confidence):")
-    print(f"  Range: {signals.pass_rates.min():.2f} – {signals.pass_rates.max():.2f}")
+    print(f"  Range: {signals.pass_rates.min():.2f} - {signals.pass_rates.max():.2f}")
     print(f"  Mean:  {signals.pass_rates.mean():.2f}")
     print(f"  Floor (< {config.FLOOR_THRESHOLD}): {(signals.pass_rates < config.FLOOR_THRESHOLD).sum()} questions")
     print(f"  Ceiling (> {config.CEILING_THRESHOLD}): {(signals.pass_rates > config.CEILING_THRESHOLD).sum()} questions")
     print(f"  After floor/ceiling filter: {n_floor_ceil} questions remain")
 
     print(f"\nDiscrimination (point-biserial r_pb):")
-    print(f"  Range: {signals.discrimination.min():.3f} – {signals.discrimination.max():.3f}")
+    print(f"  Range: {signals.discrimination.min():.3f} - {signals.discrimination.max():.3f}")
     print(f"  Mean:  {signals.discrimination.mean():.3f}")
     print(f"  Negative r_pb (anomalous): {(signals.discrimination < 0).sum()} questions")
     print(f"  High r_pb (> 0.25): {(signals.discrimination > 0.25).sum()} questions")
 
     print(f"\nPrompt Quality Spread:")
-    print(f"  Range: {signals.prompt_scores.min():.2f} – {signals.prompt_scores.max():.2f}")
+    print(f"  Range: {signals.prompt_scores.min():.2f} - {signals.prompt_scores.max():.2f}")
     print(f"  Quality spread: {signals.prompt_scores.max() - signals.prompt_scores.min():.2f}")
 
-    print(f"\nMid-Range Filter ({config.MIDRANGE_LOW}–{config.MIDRANGE_HIGH}): {n_midrange} questions")
+    print(f"\nMid-Range Filter ({config.MIDRANGE_LOW}-{config.MIDRANGE_HIGH}): {n_midrange} questions")
     print(f"{'='*60}")
 
 

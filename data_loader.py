@@ -9,12 +9,13 @@ import os
 import config
 
 
-def load_gsm8k(num_questions: int = None) -> list[dict]:
+def load_gsm8k(num_questions: int = None, seed: int = None) -> list[dict]:
     """
     Load GSM8K questions. Tries HuggingFace datasets first,
     falls back to a small built-in sample.
     """
     num_questions = num_questions or config.NUM_QUESTIONS
+    seed = seed if seed is not None else config.RANDOM_SEED
 
     # Try loading from HuggingFace datasets
     try:
@@ -31,10 +32,10 @@ def load_gsm8k(num_questions: int = None) -> list[dict]:
                 "answer": final_answer,
                 "full_solution": answer_text,
             })
-        random.seed(42)
-        random.shuffle(questions)
+        rng = random.Random(seed)
+        rng.shuffle(questions)
         questions = questions[:num_questions]
-        print(f"Loaded {len(questions)} questions from GSM8K (HuggingFace)")
+        print(f"Loaded {len(questions)} questions from GSM8K (HuggingFace, seed={seed})")
         return questions
 
     except ImportError:
@@ -77,14 +78,16 @@ def _builtin_sample() -> list[dict]:
     ]
 
 
-def split_pool_test(questions: list[dict], test_size: int = None) -> tuple:
+def split_pool_test(questions: list[dict], test_size: int = None,
+                    seed: int = None) -> tuple:
     """Split questions into pool (for SESS selection) and test (for final eval)."""
     test_size = test_size or config.TEST_SIZE
     test_size = min(test_size, len(questions) // 3)
+    seed = seed if seed is not None else config.RANDOM_SEED
 
-    random.seed(42)
+    rng = random.Random(seed)
     indices = list(range(len(questions)))
-    random.shuffle(indices)
+    rng.shuffle(indices)
 
     test_indices = indices[:test_size]
     pool_indices = indices[test_size:]
@@ -92,5 +95,5 @@ def split_pool_test(questions: list[dict], test_size: int = None) -> tuple:
     pool = [questions[i] for i in pool_indices]
     test = [questions[i] for i in test_indices]
 
-    print(f"Split: {len(pool)} pool questions, {len(test)} test questions")
+    print(f"Split: {len(pool)} pool questions, {len(test)} test questions (seed={seed})")
     return pool, test

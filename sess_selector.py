@@ -144,7 +144,7 @@ def sess_greedy_select(sim_matrix: np.ndarray,
 
 
 def select_subsets(pool: list[dict], signals, sim_matrix: np.ndarray,
-                   budget: int = None) -> dict:
+                   budget: int = None, seed: int = None) -> dict:
     """
     Run all selection methods and return their selected indices.
 
@@ -159,6 +159,7 @@ def select_subsets(pool: list[dict], signals, sim_matrix: np.ndarray,
         dict mapping method name to list of selected indices
     """
     budget = budget or config.BUDGET_K
+    seed = seed if seed is not None else config.RANDOM_SEED
     N = len(pool)
 
     # Get filtered candidate indices
@@ -180,7 +181,7 @@ def select_subsets(pool: list[dict], signals, sim_matrix: np.ndarray,
     subsets = {}
 
     # ── 1. Random Baseline ──
-    rng = np.random.RandomState(42)
+    rng = np.random.RandomState(seed)
     subsets["random"] = rng.choice(N, size=min(budget, N), replace=False).tolist()
     print(f"\n1. Random: {len(subsets['random'])} questions selected")
 
@@ -241,7 +242,7 @@ def select_subsets(pool: list[dict], signals, sim_matrix: np.ndarray,
 
     # ── Print subset quality metrics ──
     print(f"\nSubset Quality Comparison:")
-    print(f"{'Method':<28} {'Avg Disc':>10} {'Avg Pass':>10} {'Σ r_pb':>10}")
+    print(f"{'Method':<28} {'Avg Disc':>10} {'Avg Pass':>10} {'Sum r_pb':>10}")
     print(f"{'-'*58}")
     for name, indices in subsets.items():
         avg_disc = signals.discrimination[indices].mean()

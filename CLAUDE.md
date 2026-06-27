@@ -21,14 +21,23 @@ The original SESS paper uses facility-location submodular maximization to select
 **Finding**: Difficulty wins on math because harder math problems force better reasoning prompts. disc+var underperforms here but dominates on non-math and multi-turn benchmarks.
 
 ## Paper-Scale Configuration Needed
-For the actual paper experiments on the miniPC (UM890 Pro, 96GB RAM):
+Revised 2026-06-26 after measuring real throughput on the actual host: CPU-only
+(no usable GPU — AMD driver/gfx target unsupported by Ollama's ROCm backend),
+~30 sec/call sustained, and PARALLEL_CALLS does not help (Ollama serializes
+inference per model on CPU regardless of thread count). The original
+200-question/budget-50/8-step/5-method config was projected at ~7 days *per
+seed* at full scale — reduced below to something that finishes in ~2.5 days
+of continuous background compute per repo instead. Seeds are kept at 5 (not
+cut) because a paired Wilcoxon test needs n>=4 just to ever reach p<0.05;
+the questions/budget/steps knobs were cut instead since seed count is a cheap
+linear multiplier compared to those.
 - **Target model**: `llama3.1:8b` (and `qwen2.5:7b` for cross-model validation)
 - **Optimizer model**: `qwen2.5:14b`
-- **Questions**: 200 (currently 70)
-- **Prompts**: 10 (currently 6)
-- **OPRO steps**: 8 (currently 3)
-- **Budget k**: 30-50 (currently 15)
-- **Random seeds**: 3 runs per experiment
+- **Questions**: 80 (currently 70)
+- **Prompts**: 8 (currently 6)
+- **OPRO steps**: 5 (currently 3)
+- **Budget k**: 20 (currently 15)
+- **Random seeds**: 5 runs per experiment
 - **PARALLEL_CALLS**: 2 (CPU-bound on miniPC)
 
 ## Pipeline Steps

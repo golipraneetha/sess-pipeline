@@ -6,6 +6,7 @@ All signals (confidence, discrimination) are derived from it.
 
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from tqdm import tqdm
 import config
 from ollama_client import generate, check_answer
 from prompt_templates import get_prompt_templates, format_prompt
@@ -26,7 +27,7 @@ def build_matrix(pool: list[dict], templates: list[dict] = None,
     total_calls = num_prompts * num_questions
     parallel = getattr(config, 'PARALLEL_CALLS', 1)
 
-    print(f"\nBuilding prompt × question matrix: {num_prompts} prompts × {num_questions} questions")
+    print(f"\nBuilding prompt x question matrix: {num_prompts} prompts x {num_questions} questions")
     print(f"Total LLM calls: {total_calls} (parallel={parallel})")
     print(f"Model: {model}")
 
@@ -39,7 +40,8 @@ def build_matrix(pool: list[dict], templates: list[dict] = None,
                 fut = executor.submit(_score_one, template, item, model)
                 futures[fut] = j
 
-            for fut in as_completed(futures):
+            desc = f"Prompt {i+1}/{num_prompts} '{template['id']}'"
+            for fut in tqdm(as_completed(futures), total=len(futures), desc=desc):
                 j = futures[fut]
                 try:
                     matrix[i][j] = 1 if fut.result() else 0

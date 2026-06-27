@@ -16,7 +16,7 @@ def _eval_one(prompt_text, item, model):
 
 
 def evaluate_prompt(prompt_text: str, questions: list[dict],
-                    model: str = None) -> tuple[float, list[bool]]:
+                    model: str = None, show_progress: bool = False) -> tuple[float, list[bool]]:
     model = model or config.TARGET_MODEL
     parallel = getattr(config, 'PARALLEL_CALLS', 1)
     results = [False] * len(questions)
@@ -27,7 +27,10 @@ def evaluate_prompt(prompt_text: str, questions: list[dict],
             fut = executor.submit(_eval_one, prompt_text, item, model)
             futures[fut] = j
 
-        for fut in as_completed(futures):
+        completed = as_completed(futures)
+        if show_progress:
+            completed = tqdm(completed, total=len(futures), desc="  Evaluating")
+        for fut in completed:
             j = futures[fut]
             try:
                 results[j] = fut.result()
@@ -127,7 +130,7 @@ def run_opro(eval_questions: list[dict], seed_prompts: list[dict] = None,
     history = []
     print(f"\n  [{label}] Evaluating {len(seed_prompts)} seed prompts...")
     for prompt_text in seed_prompts:
-        score, _ = evaluate_prompt(prompt_text, eval_questions)
+        score, _ = evaluate_prompt(prompt_text, eval_questions, show_progress=True)
         history.append({"prompt": prompt_text, "score": score})
 
     history.sort(key=lambda x: x["score"])
@@ -141,7 +144,7 @@ def run_opro(eval_questions: list[dict], seed_prompts: list[dict] = None,
 
         # Evaluate each candidate
         for prompt_text in candidates:
-            score, _ = evaluate_prompt(prompt_text, eval_questions)
+            score, _ = evaluate_prompt(prompt_text, eval_questions, show_progress=True)
             history.append({"prompt": prompt_text, "score": score})
 
         # Sort and keep best

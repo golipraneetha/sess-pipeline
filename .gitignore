@@ -1,6 +1,10 @@
 __pycache__/
 *.pyc
 results/
+results-seed-*/
+results-smoke/
+cache/
+paper_sweep_status.txt
 data/
 *.log
 *.npy

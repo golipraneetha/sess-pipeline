@@ -11,6 +11,17 @@ TARGET_MODEL = "qwen3:1.7b"       # Model being optimized (same as scorer)
 TEMPERATURE = 0.0                 # 0 for deterministic scoring
 OPTIMIZER_TEMPERATURE = 0.7       # Higher for creative prompt generation
 
+# ── Response Cache ──
+# Caches deterministic (temperature == 0) Ollama calls to disk, keyed by
+# (model, prompt, system, temperature, max_tokens). Calls at OPTIMIZER_TEMPERATURE
+# are never cached so OPRO candidate generation stays creative/non-repeating.
+# Shared across seeds/results-dirs on purpose: re-running with a different
+# --seed often re-evaluates the same (model, prompt, question) combination,
+# and a crashed run can be resumed near-instantly since finished calls replay
+# from cache instead of re-querying Ollama.
+USE_CACHE = True
+CACHE_DIR = "cache"
+
 # ── Dataset Settings ──
 NUM_QUESTIONS = 70                # Questions to load from GSM8K pool
 TEST_SIZE = 20                    # Held-out test questions
@@ -45,6 +56,11 @@ OPRO_METHODS = [                  # Which subset methods to run OPRO on
 
 # ── Embedding ──
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"  # Sentence transformer for similarity
+
+# ── Reproducibility ──
+RANDOM_SEED = 42                  # Threaded through data shuffle, pool/test split,
+                                  # and the random baseline in sess_selector.
+                                  # Vary this across runs to get error bars.
 
 # ── Output ──
 RESULTS_DIR = "results"

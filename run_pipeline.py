@@ -41,6 +41,14 @@ def parse_args():
                         help="Path to pre-built matrix")
     parser.add_argument("--skip-opro", action="store_true",
                         help="Skip OPRO, only do subset selection and analysis")
+    parser.add_argument("--seed", type=int, default=None,
+                        help=f"Random seed for data shuffle and random baseline "
+                             f"(default: {config.RANDOM_SEED}). Vary this across "
+                             f"runs to get error bars.")
+    parser.add_argument("--results-dir", type=str, default=None,
+                        help=f"Override results directory (default: {config.RESULTS_DIR}). "
+                             f"Use a per-seed dir like results-seed-1 when running "
+                             f"multiple seeds so caches don't collide.")
 
     return parser.parse_args()
 
@@ -62,12 +70,19 @@ def main():
         config.NUM_PROMPTS = args.num_prompts
     if args.opro_steps:
         config.OPRO_STEPS = args.opro_steps
+    if args.seed is not None:
+        config.RANDOM_SEED = args.seed
+    if args.results_dir:
+        config.RESULTS_DIR = args.results_dir
 
     # Create results directory
     os.makedirs(config.RESULTS_DIR, exist_ok=True)
 
+    from logging_utils import setup_logging
+    setup_logging(config.RESULTS_DIR)
+
     print("=" * 70)
-    print("SESS PIPELINE — Submodular Evaluation Subset Selection")
+    print("SESS PIPELINE - Submodular Evaluation Subset Selection")
     print("=" * 70)
     print(f"  Scorer model:     {config.SCORER_MODEL}")
     print(f"  Optimizer model:  {config.OPTIMIZER_MODEL}")
@@ -75,6 +90,8 @@ def main():
     print(f"  Budget k:         {config.BUDGET_K}")
     print(f"  OPRO steps:       {config.OPRO_STEPS}")
     print(f"  Matrix prompts:   {config.NUM_PROMPTS}")
+    print(f"  Random seed:      {config.RANDOM_SEED}")
+    print(f"  Results dir:      {config.RESULTS_DIR}")
     print("=" * 70)
 
     start_time = time.time()
@@ -89,8 +106,8 @@ def main():
     # ── Step 2: Load Data ──
     print("\n[Step 2] Loading GSM8K data...")
     from data_loader import load_gsm8k, split_pool_test
-    questions = load_gsm8k(config.NUM_QUESTIONS)
-    pool, test = split_pool_test(questions)
+    questions = load_gsm8k(config.NUM_QUESTIONS, seed=config.RANDOM_SEED)
+    pool, test = split_pool_test(questions, seed=config.RANDOM_SEED)
 
     # ── Step 3: Build or Load Matrix ──
     if args.skip_matrix and os.path.exists(args.matrix_path):
@@ -98,7 +115,7 @@ def main():
         from matrix_builder import load_matrix
         matrix = load_matrix(args.matrix_path)
     else:
-        print("\n[Step 3] Building prompt × question matrix...")
+        print("\n[Step 3] Building prompt x question matrix...")
         print("  This is the expensive step. Go get coffee.")
         from prompt_templates import get_prompt_templates
         from matrix_builder import build_matrix, save_matrix
@@ -120,7 +137,7 @@ def main():
     # ── Step 6: Select Subsets ──
     print("\n[Step 6] Running SESS subset selection...")
     from sess_selector import select_subsets
-    subsets = select_subsets(pool, signals, sim_matrix)
+    subsets = select_subsets(pool, signals, sim_matrix, seed=config.RANDOM_SEED)
 
     if args.skip_opro:
         print("\n[Skipping OPRO] Saving subset analysis only.")
@@ -156,9 +173,9 @@ def main():
             print(f"\n  '{method_name}' already cached, skipping")
             continue
 
-        print(f"\n{'─'*60}")
+        print(f"\n{'-'*60}")
         print(f"Optimizing with: {method_name} ({len(indices)} questions)")
-        print(f"{'─'*60}")
+        print(f"{'-'*60}")
 
         eval_questions = [pool[i] for i in indices]
 
@@ -183,6 +200,12 @@ def main():
     save_results(report, optimization_results, signals, subsets)
 
     elapsed = time.time() - start_time
+    from ollama_client import get_cache_stats
+    stats = get_cache_stats()
+    total_calls = stats["hits"] + stats["misses"]
+    if total_calls:
+        print(f"\nCache: {stats['hits']}/{total_calls} calls served from cache "
+              f"({stats['hits']/total_calls:.0%})")
     print(f"\nTotal pipeline time: {elapsed/60:.1f} minutes")
     print(f"Results saved to {config.RESULTS_DIR}/")
 
