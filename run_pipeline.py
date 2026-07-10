@@ -96,11 +96,11 @@ def main():
 
     start_time = time.time()
 
-    # ── Step 1: Check Ollama ──
-    print("\n[Step 1] Checking Ollama connection...")
-    from ollama_client import check_ollama_running
-    if not check_ollama_running():
-        print("\nPlease start Ollama and pull the required models. Exiting.")
+    # ── Step 1: Check models ──
+    print("\n[Step 1] Checking MLX model availability...")
+    from mlx_client import check_models_ready
+    if not check_models_ready():
+        print("\nOne or more configured models are not reachable. Exiting.")
         return
 
     # ── Step 2: Load Data ──
@@ -134,10 +134,21 @@ def main():
     from sess_selector import compute_similarity_matrix
     sim_matrix = compute_similarity_matrix(pool)
 
+    # ── Step 5b: Compute Model Confidence Scores ──
+    # Teacher-forced log-likelihood of the gold answer under the scorer model,
+    # matching the original SESS's vLLM-based confidence scoring. Powers
+    # least_confident below.
+    print("\n[Step 5b] Computing model confidence scores...")
+    from mlx_client import compute_confidence_batch
+    confidence_scores = np.array(compute_confidence_batch(pool, model=config.SCORER_MODEL))
+    print(f"  Confidence range: {confidence_scores.min():.2f} to {confidence_scores.max():.2f} "
+          f"(mean {confidence_scores.mean():.2f})")
+
     # ── Step 6: Select Subsets ──
     print("\n[Step 6] Running SESS subset selection...")
     from sess_selector import select_subsets
-    subsets = select_subsets(pool, signals, sim_matrix, seed=config.RANDOM_SEED)
+    subsets = select_subsets(pool, signals, sim_matrix, seed=config.RANDOM_SEED,
+                             confidence_scores=confidence_scores)
 
     if args.skip_opro:
         print("\n[Skipping OPRO] Saving subset analysis only.")
@@ -200,7 +211,7 @@ def main():
     save_results(report, optimization_results, signals, subsets)
 
     elapsed = time.time() - start_time
-    from ollama_client import get_cache_stats
+    from mlx_client import get_cache_stats
     stats = get_cache_stats()
     total_calls = stats["hits"] + stats["misses"]
     if total_calls:

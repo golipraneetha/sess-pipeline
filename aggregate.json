@@ -1,0 +1,489 @@
+{
+  "metric": "test_score",
+  "dirs": [
+    "results-seed-1",
+    "results-seed-2",
+    "results-seed-3",
+    "results-seed-4",
+    "results-seed-5",
+    "results-seed-6",
+    "results-seed-7",
+    "results-seed-8"
+  ],
+  "summary": {
+    "least_confident": {
+      "n": 8,
+      "mean": 0.83125,
+      "std": 0.059386746958271036,
+      "ci95_lo": 0.79375,
+      "ci95_hi": 0.86875,
+      "per_seed": [
+        0.8,
+        0.75,
+        0.85,
+        0.85,
+        0.9,
+        0.75,
+        0.85,
+        0.9
+      ]
+    },
+    "random": {
+      "n": 8,
+      "mean": 0.825,
+      "std": 0.07559289460184547,
+      "ci95_lo": 0.775,
+      "ci95_hi": 0.875,
+      "per_seed": [
+        0.8,
+        0.7,
+        0.8,
+        0.85,
+        0.9,
+        0.75,
+        0.9,
+        0.9
+      ]
+    },
+    "sess_rep": {
+      "n": 8,
+      "mean": 0.8125,
+      "std": 0.08345229603962803,
+      "ci95_lo": 0.75625,
+      "ci95_hi": 0.8625,
+      "per_seed": [
+        0.75,
+        0.7,
+        0.85,
+        0.85,
+        0.9,
+        0.7,
+        0.85,
+        0.9
+      ]
+    },
+    "sess_wrep_difficulty": {
+      "n": 8,
+      "mean": 0.75,
+      "std": 0.13093073414159542,
+      "ci95_lo": 0.6625,
+      "ci95_hi": 0.83125,
+      "per_seed": [
+        0.9,
+        0.65,
+        0.7,
+        0.85,
+        0.8,
+        0.75,
+        0.85,
+        0.5
+      ]
+    },
+    "sess_wrep_disc_var": {
+      "n": 8,
+      "mean": 0.85625,
+      "std": 0.07288689868556625,
+      "ci95_lo": 0.80625,
+      "ci95_hi": 0.9,
+      "per_seed": [
+        0.95,
+        0.75,
+        0.85,
+        0.85,
+        0.9,
+        0.75,
+        0.9,
+        0.9
+      ]
+    },
+    "sess_wrep_discrimination": {
+      "n": 8,
+      "mean": 0.8125,
+      "std": 0.06943650748294136,
+      "ci95_lo": 0.7687499999999999,
+      "ci95_hi": 0.85625,
+      "per_seed": [
+        0.85,
+        0.75,
+        0.85,
+        0.85,
+        0.75,
+        0.7,
+        0.9,
+        0.85
+      ]
+    },
+    "top_disc_var": {
+      "n": 8,
+      "mean": 0.8062499999999999,
+      "std": 0.07763237542601487,
+      "ci95_lo": 0.7562499999999999,
+      "ci95_hi": 0.85625,
+      "per_seed": [
+        0.9,
+        0.7,
+        0.85,
+        0.85,
+        0.75,
+        0.85,
+        0.85,
+        0.7
+      ]
+    },
+    "top_discrimination": {
+      "n": 8,
+      "mean": 0.79375,
+      "std": 0.0942545944314046,
+      "ci95_lo": 0.7374999999999999,
+      "ci95_hi": 0.85625,
+      "per_seed": [
+        0.95,
+        0.65,
+        0.85,
+        0.85,
+        0.8,
+        0.7,
+        0.8,
+        0.75
+      ]
+    }
+  },
+  "pairwise_wilcoxon": {
+    "least_confident__vs__random": {
+      "n_pairs": 3,
+      "mean_diff": 0.006249999999999992,
+      "statistic": 3.5,
+      "p_value": 0.5,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "least_confident__vs__sess_rep": {
+      "n_pairs": 3,
+      "mean_diff": 0.018750000000000017,
+      "statistic": 6.0,
+      "p_value": 0.125,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "least_confident__vs__sess_wrep_difficulty": {
+      "n_pairs": 5,
+      "mean_diff": 0.08125,
+      "statistic": 13.0,
+      "p_value": 0.125,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "random__vs__sess_rep": {
+      "n_pairs": 4,
+      "mean_diff": 0.012500000000000025,
+      "statistic": 9.0,
+      "p_value": 0.125,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "random__vs__sess_wrep_difficulty": {
+      "n_pairs": 6,
+      "mean_diff": 0.07500000000000001,
+      "statistic": 17.5,
+      "p_value": 0.09375,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "sess_rep__vs__random": {
+      "n_pairs": 4,
+      "mean_diff": -0.012500000000000025,
+      "statistic": 1.0,
+      "p_value": 0.9375,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "sess_rep__vs__sess_wrep_difficulty": {
+      "n_pairs": 6,
+      "mean_diff": 0.062499999999999986,
+      "statistic": 14.5,
+      "p_value": 0.234375,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "sess_wrep_difficulty__vs__random": {
+      "n_pairs": 6,
+      "mean_diff": -0.07500000000000001,
+      "statistic": 3.5,
+      "p_value": 0.9375,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "sess_wrep_difficulty__vs__sess_rep": {
+      "n_pairs": 6,
+      "mean_diff": -0.062499999999999986,
+      "statistic": 6.5,
+      "p_value": 0.796875,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "sess_wrep_disc_var__vs__random": {
+      "n_pairs": 3,
+      "mean_diff": 0.031249999999999986,
+      "statistic": 6.0,
+      "p_value": 0.125,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "sess_wrep_disc_var__vs__sess_rep": {
+      "n_pairs": 4,
+      "mean_diff": 0.04375000000000001,
+      "statistic": 10.0,
+      "p_value": 0.0625,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "sess_wrep_disc_var__vs__sess_wrep_difficulty": {
+      "n_pairs": 6,
+      "mean_diff": 0.10625,
+      "statistic": 21.0,
+      "p_value": 0.015625,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "sess_wrep_discrimination__vs__random": {
+      "n_pairs": 6,
+      "mean_diff": -0.012500000000000025,
+      "statistic": 7.0,
+      "p_value": 0.78125,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "sess_wrep_discrimination__vs__sess_rep": {
+      "n_pairs": 5,
+      "mean_diff": 0.0,
+      "statistic": 8.0,
+      "p_value": 0.5,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "sess_wrep_discrimination__vs__sess_wrep_difficulty": {
+      "n_pairs": 7,
+      "mean_diff": 0.062499999999999986,
+      "statistic": 20.5,
+      "p_value": 0.171875,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "top_disc_var__vs__random": {
+      "n_pairs": 6,
+      "mean_diff": -0.01875000000000003,
+      "statistic": 8.0,
+      "p_value": 0.71875,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "top_disc_var__vs__sess_rep": {
+      "n_pairs": 4,
+      "mean_diff": -0.0062500000000000056,
+      "statistic": 4.0,
+      "p_value": 0.75,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "top_disc_var__vs__sess_wrep_difficulty": {
+      "n_pairs": 5,
+      "mean_diff": 0.05624999999999998,
+      "statistic": 13.0,
+      "p_value": 0.09375,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "top_discrimination__vs__random": {
+      "n_pairs": 7,
+      "mean_diff": -0.031250000000000014,
+      "statistic": 7.5,
+      "p_value": 0.875,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "top_discrimination__vs__sess_rep": {
+      "n_pairs": 5,
+      "mean_diff": -0.01874999999999999,
+      "statistic": 5.0,
+      "p_value": 0.75,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    },
+    "top_discrimination__vs__sess_wrep_difficulty": {
+      "n_pairs": 5,
+      "mean_diff": 0.04375,
+      "statistic": 10.5,
+      "p_value": 0.25,
+      "seeds": [
+        "results-seed-1",
+        "results-seed-2",
+        "results-seed-3",
+        "results-seed-4",
+        "results-seed-5",
+        "results-seed-6",
+        "results-seed-7",
+        "results-seed-8"
+      ]
+    }
+  }
+}

@@ -13,8 +13,10 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 
-MODEL=llama3.1:8b
-OPTIMIZER_MODEL=qwen2.5:14b
+PYTHON_BIN="/Users/praneetha/experiments/mlx-llm/venv/bin/python3"
+
+MODEL=mlx-community/Meta-Llama-3.1-8B-Instruct-4bit
+OPTIMIZER_MODEL=mlx-community/Qwen3-14B-4bit
 NUM_QUESTIONS=80
 NUM_PROMPTS=8
 BUDGET=20
@@ -32,15 +34,18 @@ for s in $SEEDS; do
         continue
     fi
 
-    SKIP_ARGS=()
+    # Bash 3.2 (macOS default) errors on "${ARR[@]}" under set -u when ARR is
+    # empty, unlike bash 4.4+. Build a single string and word-split it instead
+    # of using an array, since none of these paths contain spaces.
+    SKIP_ARGS=""
     if [ -f "$RESULTS_DIR/matrix.npy" ]; then
-        SKIP_ARGS=(--skip-matrix --matrix-path "$RESULTS_DIR/matrix.npy")
+        SKIP_ARGS="--skip-matrix --matrix-path $RESULTS_DIR/matrix.npy"
         echo "=== Seed $s resuming (matrix + OPRO cache found) $(date) ===" | tee -a "$STATUS_FILE"
     else
         echo "=== Seed $s starting fresh $(date) ===" | tee -a "$STATUS_FILE"
     fi
 
-    python run_pipeline.py \
+    "$PYTHON_BIN" run_pipeline.py \
         --model "$MODEL" \
         --optimizer-model "$OPTIMIZER_MODEL" \
         --num-questions "$NUM_QUESTIONS" \
@@ -49,7 +54,7 @@ for s in $SEEDS; do
         --opro-steps "$OPRO_STEPS" \
         --seed "$s" \
         --results-dir "$RESULTS_DIR" \
-        "${SKIP_ARGS[@]}"
+        $SKIP_ARGS
     rc=$?
     if [ "$rc" -eq 0 ]; then
         echo "=== Seed $s SUCCESS $(date) ===" | tee -a "$STATUS_FILE"

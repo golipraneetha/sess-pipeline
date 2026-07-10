@@ -3,39 +3,22 @@ Simple OPRO-style prompt optimizer.
 Uses an LLM to generate improved prompts based on (prompt, score) history.
 """
 
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from tqdm import tqdm
 import config
-from ollama_client import generate, check_answer
-
-
-def _eval_one(prompt_text, item, model):
-    full_prompt = prompt_text.format(question=item["question"])
-    response = generate(full_prompt, model=model)
-    return check_answer(response, item["answer"])
+from mlx_client import generate, generate_batch, check_answer
 
 
 def evaluate_prompt(prompt_text: str, questions: list[dict],
                     model: str = None, show_progress: bool = False) -> tuple[float, list[bool]]:
     model = model or config.TARGET_MODEL
-    parallel = getattr(config, 'PARALLEL_CALLS', 1)
-    results = [False] * len(questions)
 
-    with ThreadPoolExecutor(max_workers=parallel) as executor:
-        futures = {}
-        for j, item in enumerate(questions):
-            fut = executor.submit(_eval_one, prompt_text, item, model)
-            futures[fut] = j
+    prompts = [prompt_text.format(question=item["question"]) for item in questions]
+    responses = generate_batch(prompts, model=model)
 
-        completed = as_completed(futures)
-        if show_progress:
-            completed = tqdm(completed, total=len(futures), desc="  Evaluating")
-        for fut in completed:
-            j = futures[fut]
-            try:
-                results[j] = fut.result()
-            except Exception:
-                results[j] = False
+    results = [
+        check_answer(resp, item["answer"])
+        for resp, item in zip(responses, questions)
+    ]
 
     accuracy = sum(results) / len(results) if results else 0
     return accuracy, results

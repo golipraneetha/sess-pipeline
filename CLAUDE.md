@@ -4,10 +4,12 @@
 This is the **single-turn SESS pipeline** for the research paper on extending Submodular Evaluation Subset Selection (SESS) with novel weighting signals. It tests on **GSM8K** (math word problems) with binary correct/incorrect scoring.
 
 ## Research Context
-The original SESS paper uses facility-location submodular maximization to select informative evaluation subsets. Our extensions add:
+The original SESS paper uses facility-location submodular maximization to select informative evaluation subsets (`sess_rep`, `sess_wrep_difficulty`, `least_confident`, and a confidence-weighted variant we reproduce as part of the difficulty/confidence family). Our extensions add:
 1. **Discrimination weighting** (`sess_wrep_discrimination`): Point-biserial correlation — selects questions that differentiate good prompts from bad
-2. **Variance weighting** (`sess_wrep_variance`): `p*(1-p)` prompt sensitivity — selects questions where performance varies most across prompts
-3. **Combined disc+var** (`sess_wrep_disc_var`): Normalized 50/50 blend of discrimination + variance — **the novel contribution**
+2. **Combined disc+var** (`sess_wrep_disc_var`): Normalized 50/50 blend of discrimination + `p*(1-p)` prompt-sensitivity variance — **the novel contribution**
+3. **Ablation pairs** (`top_discrimination`, `top_disc_var`): pure ranking by the same signals with no facility-location/diversity term, to isolate how much the coverage term itself contributes
+
+`sess_wrep_variance` (variance alone, no discrimination) and `sess_wrep_confidence` (a second confidence-weighted facility-location variant) were tried and dropped — variance alone underperformed and is subsumed by `sess_wrep_disc_var`, and confidence-weighting is already covered by `sess_wrep_difficulty`/`least_confident`.
 
 ## Results (Test Run with qwen3:1.7b)
 | Method | Eval | Test |
